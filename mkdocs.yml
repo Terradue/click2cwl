@@ -15,7 +15,7 @@
 site_name: click2cwl
 
 theme:
-  name: material
+  name: readthedocs
 
 markdown_extensions:
   - admonition
