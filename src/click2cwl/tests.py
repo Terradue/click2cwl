@@ -69,7 +69,7 @@ from .entry import dump
     is_flag=True,
 )
 @click.pass_context
-def test1(ctx, **kwargs):
+def test1(ctx: click.Context, /, **kwargs: object) -> None:
     dump(ctx)
 
     print("business as usual")
@@ -100,7 +100,7 @@ def test1(ctx, **kwargs):
     default=None,
 )
 @click.pass_context
-def test2(ctx, input_reference, aoi):
+def test2(ctx: click.Context, input_reference: tuple[str, ...], aoi: str) -> None:
     dump(ctx)
 
     print("business as usual")

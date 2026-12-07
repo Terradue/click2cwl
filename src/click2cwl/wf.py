@@ -12,14 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Build workflow documents from Click commands."""
+
+from __future__ import annotations
+
 from collections import OrderedDict
+from typing import TYPE_CHECKING
 
 from .cwlparam import CWLParam
 
+if TYPE_CHECKING:
+    from .entry import Click2CWL
+
 
 class Workflow:
-    def __init__(self, click2cwl):
-        self._wf_class = {}
+    """Build a CWL workflow connecting command parameters to a single tool step."""
+
+    def __init__(self, click2cwl: Click2CWL) -> None:
+        self._wf_class: dict[str, object] = {}
 
         self.click2cwl = click2cwl
 
@@ -37,8 +47,9 @@ class Workflow:
             }
         ]
 
-        self._wf_class["inputs"] = OrderedDict()
-        self._step_inputs = OrderedDict()
+        inputs: OrderedDict[str, object] = OrderedDict()
+        self._wf_class["inputs"] = inputs
+        self._step_inputs: OrderedDict[str, str] = OrderedDict()
 
         for _index, param in enumerate(self.click2cwl.params):
             if param.name == self.click2cwl.get_scatter_param():
@@ -46,7 +57,7 @@ class Workflow:
             else:
                 cwl_param = CWLParam(param)
 
-            self._wf_class["inputs"][cwl_param.name] = cwl_param.to_workflow_param()
+            inputs[cwl_param.name] = cwl_param.to_workflow_param()
 
             self._step_inputs[cwl_param.name] = cwl_param.name
 
@@ -84,5 +95,6 @@ class Workflow:
                 "step_1": {"in": self._step_inputs, "out": ["results"], "run": "#clt"}
             }
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, object]:
+        """Return the export document as a dictionary."""
         return self._wf_class

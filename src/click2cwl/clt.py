@@ -12,14 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Build command-line tool documents from Click commands."""
+
+from __future__ import annotations
+
 from collections import OrderedDict
+from typing import TYPE_CHECKING
 
 from .cwlparam import CWLParam
 
+if TYPE_CHECKING:
+    from .entry import Click2CWL
+
 
 class CommandLineTool:
-    def __init__(self, click2cwl):
-        self._clt_class = {}
+    """Build a CWL command-line tool from command parameters and export options."""
+
+    def __init__(self, click2cwl: Click2CWL) -> None:
+        self._clt_class: dict[str, object] = {}
         self.click2cwl = click2cwl
 
         self._clt_class["id"] = "clt"
@@ -43,22 +53,23 @@ class CommandLineTool:
 
         env_vars = self.click2cwl.get_env_vars()
 
-        self._clt_class["requirements"] = {
+        requirements: dict[str, object] = {
             "ResourceRequirement": self.click2cwl.get_requirements(),
             "EnvVarRequirement": {"envDef": env_vars},
         }
 
         if "wall-time" in self.click2cwl.extra_params:
-            self._clt_class["requirements"]["ToolTimeLimit"] = {
-                "timelimit": self.click2cwl.extra_params["wall-time"]
-            }
+            requirements["ToolTimeLimit"] = {"timelimit": self.click2cwl.extra_params["wall-time"]}
 
-        self._clt_class["inputs"] = OrderedDict()
+        self._clt_class["requirements"] = requirements
+        inputs: OrderedDict[str, object] = OrderedDict()
+        self._clt_class["inputs"] = inputs
 
         for index, param in enumerate(self.click2cwl.params):
             cwl_param = CWLParam(param)
 
-            self._clt_class["inputs"][cwl_param.name] = cwl_param.to_clt_input(position=index + 1)
+            inputs[cwl_param.name] = cwl_param.to_clt_input(position=index + 1)
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, object]:
+        """Return the export document as a dictionary."""
         return self._clt_class

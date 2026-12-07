@@ -62,7 +62,7 @@ from click2cwl import dump
 )
 @click.option("--mode", "-m", "mode", type=click.Choice(["local", "ftp"]), required=False)
 @click.pass_context
-def main(ctx, **kwargs):
+def main(ctx: click.Context, /, **kwargs: object) -> None:
     dump(ctx)
 
     print("business as usual")
