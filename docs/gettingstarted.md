@@ -1,106 +1,96 @@
-# Getting started
+# Export your first Click command
 
-Add `click2cwl` dependency:
+In this tutorial you will create a greeting command, export it as a CWL workflow,
+and prepare a job input file. You need Python 3.10 or later and
+[click2cwl installed](installation.md). Work in an empty directory.
 
-```yaml
-name: my_env
-channels:
-  - terradue
-  - conda-forge
-dependencies:
-  - python
-  pip:
-  - click2cwl
-```
+## 1. Create a command
 
-## Usage
-
-First import the click2cwl `dump` function with:
+Save the following as `hello.py`:
 
 ```python
+"""Provide a greeting command with CWL export support."""
+
+import click
+
 from click2cwl import dump
-```
 
-Then, in the Python application entry point function, update and enrich the Click function decorator with the information for generating the CWL document.
 
-The information defined at the Click function decorator is explained below:
-
-### @click.command
-
-The `@click.command` decorator must:
-
-- set the `allow_extra_args` flag to `True`. This allows using the command line interface to pass the runtime information to generate the CWL.
-- set the `short_help` to define the CWL Workflow class **label**
-- set the `help` to define the CWL Workflow class **doc**
-
-```python
 @click.command(
-    short_help="This is Workflow class label",
-    help="This is Workflow class doc",
-    context_settings=dict(
-        ignore_unknown_options=True,
-        allow_extra_args=True,
-    ),
+    short_help="Greet someone",
+    help="Write a greeting for the supplied name.",
+    context_settings={"ignore_unknown_options": True, "allow_extra_args": True},
 )
-```
-
-### @click.option
-
-The `@click.option` decorator must:
-
-- define the option type that can be `click.Path` for a `Directory`, a `click.File` for a `File` or the default, a `String` to map as `string`
-- set the `help` to define the CWL Workflow class **doc** and **label**
-- set the `required` flag to `False` if the parameter is optional
-
-```python
-@click.option(
-    "--input_path",
-    "-i",
-    "input_path",
-    type=click.Path(),
-    help="this input path",
-    multiple=False,
-    required=True,
-)
-```
-
-Finally, invoke the `dump` function in your Click decorated function with:
-
-```python
-@click.command ...
-@click.option ...
+@click.option("--name", required=True, help="Person to greet.")
 @click.pass_context
-def main(ctx, **kwargs):
-
+def main(ctx: click.Context, name: str) -> None:
+    """Export the command or print a greeting."""
     dump(ctx)
+    click.echo(f"Hello, {name}!")
 
-    print("business as usual")
-    print(kwargs)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 ```
 
-**Note:** See the examples folder to discover typical use cases.
+The context settings let Click pass additional export options to `dump(ctx)`.
+Placing that call first lets an export finish before the greeting runs.
 
-Install your application with:
-
-```console
-python setup.py install
-```
-
-When the app help is invoked, it will only show the arguments defined by the click.decorators:  
+## 2. Run the application
 
 ```console
-myapp --help
+python hello.py --name Ada
 ```
 
-but it now supports additional args to drive the generation of the CWL document and associated parameters:
+You should see:
 
-The additional args are:
+```text
+Hello, Ada!
+```
 
-- `--dump` `cwl`|`params`|`clt`. Example `--dump cwl --dump params` will dump the CWL document and the CWL parameters template in YAML. `clt` will dump the CWl `CommandLineTool` class only (no Workflow)
-- `--requirement` with `requirement=value` where requirement here is one of `"coresMin"`, `"coresMax"`, `"ramMin"`, `"ramMax"`. Example: 
- `--requirement ramMax=1 --requirement ramMin=2`
- - `--docker <docker image>` if set, the `DockerRequirement` hint is set to pull the `<docker image>`
- - `--env` sets environment variables in the CWL with `env_var=env_var_value`. Example `--env A=1 --env B=2` where A and B are the environment variables to set in the CWL `EnvVarRequirement` requirement
+## 3. Export a workflow
+
+```console
+python hello.py --name Ada --dump cwl > hello.cwl
+```
+
+Open `hello.cwl`. It contains `cwlVersion: v1.0` and a `$graph` with a
+`CommandLineTool` and a `Workflow`. The tool has a required `name` input with
+`--name` as its command-line prefix. The workflow label is `Greet someone`.
+The greeting itself is absent: export mode exits after writing the YAML.
+
+Click still requires `--name` during export, so the invocation supplies `Ada`.
+This value does not become a workflow default.
+
+## 4. Prepare job inputs
+
+```console
+python hello.py --name Ada --dump params > hello-inputs.yml
+```
+
+The file contains:
+
+```yaml
+name: <value>
+```
+
+Replace `<value>` with `Ada` and save the file. The template uses declared
+parameter defaults or placeholders, rather than values supplied on the command
+line.
+
+## 5. Export the tool alone
+
+```console
+python hello.py --name Ada --dump clt > hello-tool.cwl
+```
+
+This file has `class: CommandLineTool` at its root and no workflow graph.
+
+You have now produced both document forms and a job input file. Before running
+an exported document with a CWL runner, inspect `baseCommand`: it comes from
+Click's command path and does not automatically include the Python interpreter
+or package `hello.py`. The execution environment must provide that command.
+See [execution boundaries](explanation.md#execution-boundaries) for the details.
+
+Next, use the [how-to guide](how-to.md) to add a container hint, resource
+requirements, or metadata. Consult the [reference](reference.md) for all options.

@@ -26,7 +26,14 @@ plugins:
   - mkdocs-jupyter
 
 nav:
-  - Introduction: 'index.md'
-  - Installation: 'installation.md'
-  - Getting started: 'gettingstarted.md'
-  - Examples
+  - Home: index.md
+  - Tutorials:
+      - Export your first command: gettingstarted.md
+  - How-to guides:
+      - Install click2cwl: installation.md
+      - Integrate and configure exports: how-to.md
+      - Contribute and build docs: contributing.md
+  - Reference:
+      - Options and Python API: reference.md
+  - Explanation:
+      - From Click to CWL: explanation.md
