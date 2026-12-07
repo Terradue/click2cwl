@@ -16,9 +16,7 @@ class CWLParam:
         self.scatter = scatter
         self.input_type = self.get_type()
         unset_default = getattr(click.core, "UNSET", None)
-        self.default = (
-            None if self._option.default is unset_default else self._option.default
-        )
+        self.default = None if self._option.default is unset_default else self._option.default
 
     def to_clt_input(self, position):
         prefix = {"prefix": self.opt} if isinstance(self._option, click.Option) else {}
@@ -48,33 +46,32 @@ class CWLParam:
                     "inputBinding": binding,
                 }
 
-        else:
-            if self.multiple:
-                if self.required:
-                    clt_input = {
-                        "type": {
+        elif self.multiple:
+            if self.required:
+                clt_input = {
+                    "type": {
+                        "type": "array",
+                        "items": self.get_type(),
+                        "inputBinding": binding,
+                    }
+                }
+            else:
+                clt_input = {
+                    "type": [
+                        "null",
+                        {
                             "type": "array",
                             "items": self.get_type(),
                             "inputBinding": binding,
-                        }
-                    }
-                else:
-                    clt_input = {
-                        "type": [
-                            "null",
-                            {
-                                "type": "array",
-                                "items": self.get_type(),
-                                "inputBinding": binding,
-                            },
-                        ]
-                    }
-
-            else:
-                clt_input = {
-                    "type": self.get_type(extended=True),
-                    "inputBinding": binding,
+                        },
+                    ]
                 }
+
+        else:
+            clt_input = {
+                "type": self.get_type(extended=True),
+                "inputBinding": binding,
+            }
 
         return clt_input
 

@@ -32,9 +32,7 @@ def dump(ctx):
 
     if click2cwl.extra_params["dump"]:
         for export in click2cwl.extra_params["dump"]:
-            options[export](click2cwl).dump(
-                stdout="to-file" not in click2cwl.extra_params
-            )
+            options[export](click2cwl).dump(stdout="to-file" not in click2cwl.extra_params)
 
         sys.exit(0)
 
@@ -61,7 +59,7 @@ class Click2CWL:
 
         self.extra_params["env"]["PATH"] = self.get_path()
 
-    def _get_extra_params(self):
+    def _get_extra_params(self) -> None:
         extra_params = {}
 
         extra_params["requirements"] = {}
@@ -77,15 +75,13 @@ class Click2CWL:
 
             if key == "requirement":
                 if self.ctx.args[i + 1].split("=")[0] in valid_requirements:
-                    extra_params["requirements"][self.ctx.args[i + 1].split("=")[0]] = (
-                        int(self.ctx.args[i + 1].split("=")[1])
+                    extra_params["requirements"][self.ctx.args[i + 1].split("=")[0]] = int(
+                        self.ctx.args[i + 1].split("=")[1]
                     )
 
                 else:
                     raise ValueError(
-                        "Requirement {} is not valid".format(
-                            self.ctx.args[i + 1].split("=")[0]
-                        )
+                        "Requirement {} is not valid".format(self.ctx.args[i + 1].split("=")[0])
                     )
 
             elif key == "env":
@@ -94,9 +90,9 @@ class Click2CWL:
                 ].split("=")[1]
 
             elif key == "metadata":
-                extra_params["metadata"][self.ctx.args[i + 1].split("=")[0]] = (
-                    self.ctx.args[i + 1].split("=")[1]
-                )
+                extra_params["metadata"][self.ctx.args[i + 1].split("=")[0]] = self.ctx.args[
+                    i + 1
+                ].split("=")[1]
 
             elif key == "dump":
                 extra_params["dump"].append(self.ctx.args[i + 1])

@@ -60,9 +60,7 @@ from click2cwl import dump
     help="help for the conf file",
     type=click.File(mode="w"),
 )
-@click.option(
-    "--mode", "-m", "mode", type=click.Choice(["local", "ftp"]), required=False
-)
+@click.option("--mode", "-m", "mode", type=click.Choice(["local", "ftp"]), required=False)
 @click.pass_context
 def main(ctx, **kwargs):
     dump(ctx)

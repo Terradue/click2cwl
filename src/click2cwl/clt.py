@@ -58,9 +58,7 @@ class CommandLineTool:
         for index, param in enumerate(self.click2cwl.params):
             cwl_param = CWLParam(param)
 
-            self._clt_class["inputs"][cwl_param.name] = cwl_param.to_clt_input(
-                position=index + 1
-            )
+            self._clt_class["inputs"][cwl_param.name] = cwl_param.to_clt_input(position=index + 1)
 
     def to_dict(self):
         return self._clt_class

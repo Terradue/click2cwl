@@ -61,9 +61,7 @@ def test_enum_dict():
     assert isinstance(clt["inputs"]["value"]["type"][0]["symbols"], list), (
         "ensure symbols are a Python list, not a tuple to make it JSON serializable as array"
     )
-    assert wf["inputs"][
-        "value"
-    ] == {  # no binding here since they are in 'steps' between wf/clt
+    assert wf["inputs"]["value"] == {  # no binding here since they are in 'steps' between wf/clt
         "type": [
             {
                 "type": "enum",

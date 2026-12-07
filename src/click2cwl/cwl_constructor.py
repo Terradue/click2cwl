@@ -54,8 +54,7 @@ class CwlCreator:
                 )
 
             elif (
-                "enum" in self.get_input_type(self.option_list[i])
-                and self.option_list[i].required
+                "enum" in self.get_input_type(self.option_list[i]) and self.option_list[i].required
             ):
                 self.set_clt_inputs(
                     {
@@ -130,9 +129,7 @@ class CwlCreator:
                     "label": str(self.command_names[i]) + " label",
                     "type": str(
                         self.get_input_type(
-                            self.option_list[
-                                self.command_names.index(self.command_names[i])
-                            ]
+                            self.option_list[self.command_names.index(self.command_names[i])]
                         )
                     ),
                 }
@@ -141,9 +138,7 @@ class CwlCreator:
                 self._workflow_class["inputs"][self.command_names[i]] = {
                     "type": str(
                         self.get_input_type(
-                            self.option_list[
-                                self.command_names.index(self.command_names[i])
-                            ]
+                            self.option_list[self.command_names.index(self.command_names[i])]
                         )
                     ),
                     "symbols": self.option_list[i].type.choices[:],
@@ -163,10 +158,9 @@ class CwlCreator:
         }
 
         if scatter is not None:
-            resource_requirements = []
-            resource_requirements.append({"class": "ScatterFeatureRequirement"})
+            resource_requirements = [{"class": "ScatterFeatureRequirement"}]
             for key in scatter:
-                resource_requirements.append({key: scatter[key]})
+                resource_requirements.extend({key: scatter[key]})
 
             self._workflow_class["requirements"] = resource_requirements
 
