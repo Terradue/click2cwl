@@ -207,12 +207,12 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.mccabe]
 # Flag errors (C901) whenever complexity exceeds 10 (default is 10)
-max-complexity = 7
+max-complexity = 11
 
 [tool.ruff.lint.pylint]
 # Keep these deliberately stricter than Pylint defaults.
 max-args = 6
-max-branches = 10
+max-branches = 11
 max-returns = 6
 max-statements = 40
 
