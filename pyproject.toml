@@ -2,14 +2,14 @@
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-
 [project]
 name = "click2cwl"
 dynamic = ["version"]
 description = 'Generates CWL documents and associated parameters from a Click CLI definition'
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 keywords = ["CWL", "click", "cli"]
 authors = [
   { name = "Blasco Brauzzi" },
